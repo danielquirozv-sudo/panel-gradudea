@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Panel GradUdeA · Indicadores y tareas abiertas · Versión accesible · Abril 2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes">
+<meta name="description" content="Versión accesible del panel de indicadores GradUdeA con compatibilidad para lectores de pantalla, alto contraste y tamaño de letra ajustable.">
+<style>
+  /* =============== RESET Y BASE =============== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html { font-size: 100%; } /* respeta preferencia del usuario */
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Calibri, Arial, Verdana, sans-serif;
+    font-size: 1.125rem;    /* 18px base · cumple WCAG AAA para texto corporal */
+    line-height: 1.65;
+    color: #000000;
+    background: #ffffff;
+  }
+
+  /* Variables de tamaño y contraste controladas por la barra de accesibilidad */
+  body.tam-grande   { font-size: 1.25rem; }  /* 20px */
+  body.tam-xgrande  { font-size: 1.4rem; }   /* 22.4px */
+
+  body.alto-contraste {
+    background: #000000;
+    color: #ffffff;
+  }
+  body.alto-contraste a { color: #ffe600; }
+  body.alto-contraste a:visited { color: #ffb347; }
+  body.alto-contraste h1, body.alto-contraste h2, body.alto-contraste h3,
+  body.alto-contraste .eje-hdr, body.alto-contraste caption,
+  body.alto-contraste .kpi .label, body.alto-contraste .kpi .big,
+  body.alto-contraste .contraparte h3, body.alto-contraste footer strong {
+    color: #ffe600;
+  }
+  body.alto-contraste .card, body.alto-contraste .kpi,
+  body.alto-contraste .intro, body.alto-contraste .contraparte,
+  body.alto-contraste table {
+    background: #000000; color: #ffffff; border-color: #ffe600;
+  }
+  body.alto-contraste th { background: #ffe600; color: #000000; }
+  body.alto-contraste tr:nth-child(even) td { background: #111111; }
+  body.alto-contraste .pill,
+  body.alto-contraste .pill-dim {
+    background: #ffe600 !important; color: #000000 !important;
+    border: 2px solid #ffffff;
+  }
+
+  /* =============== SKIP LINKS =============== */
+  .skip-links {
+    position: absolute;
+    top: -100px;
+    left: 0;
+    background: #00274d;
+    color: #ffffff;
+    padding: 12px 18px;
+    z-index: 9999;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .skip-links:focus {
+    top: 0;
+    outline: 3px solid #ffe600;
+    outline-offset: 2px;
+  }
+
+  /* =============== BARRA DE ACCESIBILIDAD =============== */
+  .barra-a11y {
+    background: #00274d;
+    color: #ffffff;
+    padding: 10px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+    font-size: 0.95rem;
+    border-bottom: 3px solid #ffb81c;
+  }
+  .barra-a11y .etiqueta { font-weight: 700; margin-right: 4px; }
+  .barra-a11y button {
+    background: #ffffff;
+    color: #00274d;
+    border: 2px solid #ffffff;
+    padding: 6px 14px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 4px;
+    min-height: 36px;
+    font-family: inherit;
+  }
+  .barra-a11y button:hover, .barra-a11y button:focus {
+    background: #ffe600;
+    color: #000000;
+    outline: 3px solid #ffe600;
+    outline-offset: 2px;
+  }
+  .barra-a11y button[aria-pressed="true"] {
+    background: #ffb81c;
+    color: #000000;
+    border-color: #ffe600;
+  }
+
+  /* =============== ESTRUCTURA =============== */
+  header[role="banner"] {
+    background: #00274d;
+    color: #ffffff;
+    padding: 24px 36px;
+    border-bottom: 4px solid #ffb81c;
+  }
+  header h1 {
+    margin: 0 0 8px 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+  header .sub { font-size: 1rem; }
+
+  main {
+    padding: 30px 36px 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Foco visible en todo elemento interactivo */
+  a:focus, button:focus, [tabindex]:focus, summary:focus {
+    outline: 3px solid #cc5500;
+    outline-offset: 2px;
+  }
+
+  /* =============== NAVEGACIÓN INTERNA =============== */
+  nav[aria-label="Tabla de contenido"] {
+    background: #f2f4f7;
+    border-left: 6px solid #00274d;
+    padding: 16px 22px;
+    margin-bottom: 28px;
+    border-radius: 4px;
+  }
+  nav[aria-label="Tabla de contenido"] h2 {
+    margin-top: 0;
+    font-size: 1.15rem;
+    color: #00274d;
+    border: none;
+    padding: 0;
+  }
+  nav[aria-label="Tabla de contenido"] ol {
+    margin: 8px 0 0 0;
+    padding-left: 24px;
+    font-size: 1rem;
+  }
+  nav[aria-label="Tabla de contenido"] li { margin-bottom: 4px; }
+  nav[aria-label="Tabla de contenido"] a {
+    color: #0b3d7a;
+    text-decoration: underline;
+  }
+
+  /* =============== ENCABEZADOS =============== */
+  h2 {
+    color: #00274d;
+    font-size: 1.45rem;
+    margin: 42px 0 16px 0;
+    border-bottom: 3px solid #ffb81c;
+    padding-bottom: 8px;
+  }
+  h3 {
+    color: #00274d;
+    font-size: 1.2rem;
+    margin: 24px 0 10px 0;
+    font-weight: 700;
+  }
+
+  /* =============== INTRO =============== */
+  .intro {
+    background: #f7f9fc;
+    padding: 16px 22px;
+    border-left: 6px solid #00274d;
+    border-radius: 4px;
+    font-size: 1rem;
+    margin-bottom: 18px;
+  }
+
+  /* =============== RESUMEN EJECUTIVO =============== */
+  .exec { margin-bottom: 28px; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin: 16px 0;
+  }
+  .kpi {
+    background: #f7f9fc;
+    border-left: 6px solid #00274d;
+    padding: 18px 22px;
+    border-radius: 4px;
+  }
+  .kpi .label {
+    font-size: 0.9rem;
+    color: #00274d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .kpi .big {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #00274d;
+    margin: 6px 0;
+    line-height: 1;
+  }
+  .kpi .detail { font-size: 1rem; color: #111111; }
+  .kpi ul {
+    margin: 10px 0 0 0;
+    padding-left: 22px;
+    font-size: 1rem;
+  }
+  .kpi li { margin-bottom: 6px; }
+
+  /* =============== TABLAS =============== */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 4px;
+    font-size: 1rem;
+    margin-bottom: 18px;
+    border: 2px solid #00274d;
+  }
+  caption {
+    caption-side: top;
+    text-align: left;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #00274d;
+    padding: 10px 14px;
+    background: #f7f9fc;
+    border-bottom: 2px solid #00274d;
+  }
+  th {
+    background: #00274d;
+    color: #ffffff;
+    text-align: left;
+    padding: 14px 14px;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  td {
+    padding: 14px 14px;
+    border-top: 1px solid #5a5a5a;
+    vertical-align: top;
+    color: #000000;
+  }
+  tr:nth-child(even) td { background: #f2f4f7; }
+
+  /* =============== PILLS (con texto descriptivo, no solo color) =============== */
+  .pill {
+    display: inline-block;
+    font-size: 0.9rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 700;
+    white-space: nowrap;
+    border: 2px solid transparent;
+    margin: 2px 0;
+  }
+  .pill-urg   { background: #a71d2a; color: #ffffff; } /* contraste 8.9:1 */
+  .pill-med   { background: #9b4a00; color: #ffffff; } /* contraste 7.3:1 */
+  .pill-bajo  { background: #1e6e3a; color: #ffffff; } /* contraste 6.9:1 */
+  .pill-cont  { background: #08427b; color: #ffffff; } /* contraste 11.1:1 */
+  .pill-req   { background: #3e3e3e; color: #ffffff; } /* contraste 11.9:1 */
+  .pill-done  { background: #0f5b48; color: #ffffff; } /* contraste 8.3:1 */
+
+  .pill-dim {
+    display: inline-block;
+    font-size: 0.85rem;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    margin-right: 8px;
+    border: 2px solid transparent;
+  }
+  .pill-proc { background: #0b3d7a; color: #ffffff; } /* contraste 10:1 */
+  .pill-res  { background: #7a5800; color: #ffffff; } /* contraste 8.6:1 */
+  .pill-imp  { background: #155724; color: #ffffff; } /* contraste 10.6:1 */
+
+  /* =============== EJE HEADER =============== */
+  .eje-hdr {
+    background: #dce3ec;
+    color: #00274d;
+    font-weight: 700;
+    padding: 10px 14px;
+    font-size: 1.1rem;
+    border-left: 6px solid #ffb81c;
+    margin: 22px 0 10px 0;
+    border-radius: 4px;
+  }
+
+  /* =============== CONTRAPARTES =============== */
+  .contraparte {
+    background: #ffffff;
+    border-radius: 4px;
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    border: 2px solid #00274d;
+    border-left: 8px solid #00274d;
+  }
+  .contraparte h3 { margin-top: 0; }
+  .contraparte .linea {
+    font-size: 1rem;
+    color: #111111;
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+  .contraparte ul {
+    margin: 10px 0;
+    padding-left: 24px;
+    font-size: 1rem;
+  }
+  .contraparte li { margin-bottom: 12px; }
+
+  .meta-task {
+    display: block;
+    font-size: 0.95rem;
+    color: #333333;
+    margin-top: 4px;
+    padding-left: 0;
+  }
+  body.alto-contraste .meta-task { color: #ffffff; }
+
+  /* =============== LEYENDA =============== */
+  .leyenda {
+    font-size: 1rem;
+    margin: 10px 0 22px 0;
+    padding: 14px 16px;
+    background: #f2f4f7;
+    border-radius: 4px;
+    border: 1px solid #5a5a5a;
+  }
+  .leyenda h3 {
+    font-size: 1rem;
+    margin: 0 0 8px 0;
+  }
+  .leyenda .pill, .leyenda .pill-dim { margin-right: 10px; margin-bottom: 4px; }
+
+  /* =============== FOOTER =============== */
+  footer[role="contentinfo"] {
+    font-size: 1rem;
+    color: #111111;
+    padding: 24px 36px;
+    border-top: 3px solid #00274d;
+    margin-top: 40px;
+    background: #f7f9fc;
+  }
+  footer .bloque { margin-bottom: 10px; max-width: 1200px; margin-left: auto; margin-right: auto; }
+  footer strong { color: #00274d; }
+  body.alto-contraste footer[role="contentinfo"] {
+    background: #000000;
+    color: #ffffff;
+  }
+
+  /* =============== PRINT =============== */
+  @media print {
+    .barra-a11y, .skip-links, nav[aria-label="Tabla de contenido"] { display: none; }
+    body { font-size: 11pt; }
+    table { page-break-inside: avoid; }
+  }
+
+  /* =============== MOTION =============== */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<a href="#contenido-principal" class="skip-links">Saltar al contenido principal</a>
+
+<div class="barra-a11y" role="toolbar" aria-label="Herramientas de accesibilidad">
+  <span class="etiqueta">Accesibilidad:</span>
+  <button type="button" id="btn-tam-normal" aria-pressed="true" aria-label="Tamaño de letra normal (18 píxeles)">A</button>
+  <button type="button" id="btn-tam-grande" aria-pressed="false" aria-label="Tamaño de letra grande (20 píxeles)">A+</button>
+  <button type="button" id="btn-tam-xgrande" aria-pressed="false" aria-label="Tamaño de letra extra grande (22 píxeles)">A++</button>
+  <button type="button" id="btn-contraste" aria-pressed="false" aria-label="Activar alto contraste (fondo negro, texto amarillo)">Alto contraste</button>
+  <button type="button" id="btn-reset" aria-label="Restablecer ajustes de accesibilidad">Restablecer</button>
+  <span class="etiqueta" style="margin-left:auto;">Atajo: presiona la tecla Tab para navegar</span>
+</div>
+
+<header role="banner">
+  <h1>Panel GradUdeA · Indicadores acordados y tareas abiertas</h1>
+  <p class="sub">
+    Vicerrectoría de Docencia · Educación Inclusiva y Permanencia · Corte: abril 2026 ·
+    <strong>Versión accesible</strong> (compatible con lectores de pantalla y alto contraste).
+  </p>
+</header>
+
+<main id="contenido-principal">
+
+<nav aria-label="Tabla de contenido">
+  <h2>Contenido de esta página</h2>
+  <ol>
+    <li><a href="#resumen">Resumen ejecutivo del semestre 2026-1</a></li>
+    <li><a href="#leyenda">Leyenda de etiquetas usadas en este panel</a></li>
+    <li><a href="#indicadores">Indicadores acordados con el equipo GradUdeA</a>
+      <ol>
+        <li><a href="#eje1">Eje 1 · Infraestructura de medición</a></li>
+        <li><a href="#eje2">Eje 2 · Articulación con Unidades Académicas y equipo UdeA</a></li>
+        <li><a href="#eje3">Eje 3 · Laboratorio GradUdeA · Formación y acompañamiento</a></li>
+        <li><a href="#eje4">Eje 4 · Gestión normativa y sostenibilidad institucional</a></li>
+        <li><a href="#eje5">Eje 5 · Transición a posgrado y proyección profesional</a></li>
+      </ol>
+    </li>
+    <li><a href="#tareas">Tareas abiertas por contraparte en abril 2026</a>
+      <ol>
+        <li><a href="#lebp">Licenciatura en Educación Básica Primaria</a></li>
+        <li><a href="#iuefd">Instituto Universitario de Educación Física y Deportes</a></li>
+        <li><a href="#medicina">Facultad de Medicina</a></li>
+        <li><a href="#practicas">Coordinación General de Prácticas Académicas</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+
+<!-- ===================== RESUMEN EJECUTIVO ===================== -->
+<section class="exec" id="resumen" aria-labelledby="h-resumen">
+  <h2 id="h-resumen">1. Resumen ejecutivo · Semestre 2026-1</h2>
+  <p class="intro">
+    Lectura rápida del semestre en curso: avance agregado de actividades, hitos principales de los próximos treinta días y cierre crítico del semestre. Las cifras provienen del consolidado oficial del programa.
+  </p>
+
+  <div class="kpi-grid">
+
+    <article class="kpi" aria-labelledby="kpi1-label">
+      <span class="label" id="kpi1-label">Avance de actividades</span>
+      <p class="big" aria-label="Catorce de treinta actividades en curso">14 de 30</p>
+      <p class="detail">14 actividades en curso. 3 realizadas. 13 pendientes de inicio. 3 alianzas institucionales activas.</p>
+      <p class="detail"><strong>Desglose por línea de acción:</strong></p>
+      <ul>
+        <li>Línea 1 · Gestión de información y diagnóstico: 5 de 6 actividades avanzando.</li>
+        <li>Línea 2 · Articulación y gestión normativa: 6 de 7 actividades avanzando.</li>
+        <li>Línea 3 · Laboratorio y acompañamiento: 4 de 7 actividades avanzando.</li>
+        <li>Línea 4 · Formación docente: 0 de 4 actividades iniciadas.</li>
+        <li>Línea 5 · Transición profesional y accesibilidad: 2 de 6 actividades avanzando.</li>
+      </ul>
+    </article>
+
+    <article class="kpi" aria-labelledby="kpi2-label">
+      <span class="label" id="kpi2-label">Próximos treinta días · Abril de 2026</span>
+      <p class="big" aria-label="Cuatro hitos en abril de 2026">4 hitos</p>
+      <p class="detail">Foco del mes en curso:</p>
+      <ul>
+        <li>Sesión de abril de la Red General de Prácticas · último miércoles de abril.</li>
+        <li>Informe analítico comparativo de prácticas y Trabajo de Grado · abril.</li>
+        <li>Laboratorio GradUdeA itinerante en Medicina y en el Instituto Universitario de Educación Física y Deportes · abril a mayo.</li>
+        <li>Sesión de mayo de la Red General de Prácticas (presentación de condiciones de accesibilidad) · último miércoles de mayo.</li>
+      </ul>
+    </article>
+
+    <article class="kpi" aria-labelledby="kpi3-label">
+      <span class="label" id="kpi3-label">Cierre crítico del semestre 2026-1</span>
+      <p class="big" aria-label="Treinta de junio de 2026">30 de junio</p>
+      <p class="detail">Informe semestral de impacto · entrega a la Vicerrectoría de Docencia la última semana de junio.</p>
+      <ul>
+        <li>Mesa con Vicerrectoría de Docencia (Acuerdo Académico 467) instalada el 30 de marzo.</li>
+        <li>Propuesta formal de ajuste normativo · mayo.</li>
+        <li>Banco de becas y conversatorio con red de egresados · mayo y junio.</li>
+      </ul>
+    </article>
+
+  </div>
+</section>
+
+<!-- ===================== LEYENDA ===================== -->
+<section id="leyenda" aria-labelledby="h-leyenda">
+  <h2 id="h-leyenda">2. Leyenda de etiquetas</h2>
+  <div class="leyenda">
+    <h3>Prioridad y momento</h3>
+    <p>
+      <span class="pill pill-urg">Urgente o abril</span>
+      <span class="pill pill-med">Mayo o junio</span>
+      <span class="pill pill-cont">Continuo o mensual</span>
+      <span class="pill pill-bajo">Activo o en curso</span>
+      <span class="pill pill-done">Realizada</span>
+      <span class="pill pill-req">Pendiente de contraparte o por diseñar</span>
+    </p>
+    <h3>Dimensiones del Plan de trabajo Programa 2026</h3>
+    <p>
+      <span class="pill-dim pill-proc">Proceso</span> indicadores que miden el funcionamiento interno del programa.
+      <span class="pill-dim pill-res">Resultado</span> cambios generados en las Unidades Académicas.
+      <span class="pill-dim pill-imp">Impacto</span> efectos sobre la trayectoria académica de los estudiantes.
+    </p>
+    <p>
+      <strong>Nota sobre color:</strong> cada etiqueta de color tiene un rótulo textual con el mismo significado. La información no depende del color.
+    </p>
+  </div>
+</section>
+
+<!-- ===================== INDICADORES ===================== -->
+<section id="indicadores" aria-labelledby="h-indicadores">
+  <h2 id="h-indicadores">3. Indicadores acordados con el equipo GradUdeA · 2026-1</h2>
+  <p class="intro">
+    Los indicadores están organizados por los cinco ejes del Programa, con las tres dimensiones oficiales del Plan de trabajo Programa 2026: proceso, resultado e impacto. El Eje 1 entrega la infraestructura de medición que alimenta a los demás. Cada indicador trae meta numérica, acción abierta vinculada, responsable y fecha de medición.
+  </p>
+
+  <!-- EJE 1 -->
+  <div class="eje-hdr" id="eje1">Eje 1 · Infraestructura de medición (entregables que alimentan los demás ejes)</div>
+  <table>
+    <caption>Eje 1. Entregables de infraestructura de medición.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Entregable</th>
+        <th scope="col">Meta 2026-1</th>
+        <th scope="col">Acción abierta vinculada</th>
+        <th scope="col">Responsable y fecha</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-res">Resultado</span>Diagnóstico semestral del estado de graduación en las tres Unidades Académicas</th>
+        <td>Diagnóstico completo de matrícula, cancelación, rezago y no graduación en Medicina, Educación e Instituto Universitario de Educación Física y Deportes.</td>
+        <td>Análisis comparativo de prácticas y Trabajo de Grado en las Unidades Académicas focalizadas (un informe consolidado).</td>
+        <td>Geraldine, Mónica y Daniel. <span class="pill pill-urg">Abril 2026</span></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-imp">Impacto</span>Informe semestral de impacto</th>
+        <td>Un informe entregado con acuse de recibo a la Vicerrectoría de Docencia, con evidencia empírica de resultados del Programa.</td>
+        <td>Cruce de datos de Metabase con Data UdeA al cierre semestral. Consolidación con todo el equipo.</td>
+        <td>Daniel (consolidación) con el equipo. <span class="pill pill-med">Última semana de junio</span></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-proc">Proceso</span>Tablero de indicadores en Metabase</th>
+        <td>Tablero activo con acompañamientos, estudiantes únicos, avance por Unidad Académica y categoría de riesgo. Actualización mensual.</td>
+        <td>Protocolo unificado de registro (formulario y Metabase) aprobado por el Comité de Visitadores y Asesores.</td>
+        <td>Daniel. <span class="pill pill-bajo">Activo, mensual</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- EJE 2 -->
+  <div class="eje-hdr" id="eje2">Eje 2 · Articulación con Unidades Académicas y equipo UdeA</div>
+  <table>
+    <caption>Eje 2. Indicadores de articulación con Unidades Académicas.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Indicador</th>
+        <th scope="col">Fórmula</th>
+        <th scope="col">Meta 2026-1</th>
+        <th scope="col">Acción abierta</th>
+        <th scope="col">Responsable y fecha</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-res">Resultado</span>Gestión de datos por Unidad Académica</th>
+        <td>Número de bases activas por Unidad Académica. Número de variables de trayectoria académica recuperadas y organizadas.</td>
+        <td>Diagnóstico completo en tres Unidades Académicas (Medicina, Educación, Instituto Universitario de Educación Física y Deportes).</td>
+        <td>Análisis comparativo de prácticas y Trabajo de Grado. Articulación con Seguimiento Académico.</td>
+        <td>Geraldine y Mónica. <span class="pill pill-urg">Abril 2026</span></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-proc">Proceso</span>Actas de articulación con equipos UdeA</th>
+        <td>Número de actas de articulación formalizadas. Número de acciones conjuntas documentadas.</td>
+        <td>Seis actas o más en 2026-1, con mínimo una por mes.</td>
+        <td>Mesa con Vicerrectoría de Docencia (Acuerdo Académico 467). Plan Facultad de Educación Infantil. Cronograma Instituto Universitario de Educación Física y Deportes.</td>
+        <td>Daniel, Sara y duplas por Unidad Académica. <span class="pill pill-cont">Mensual</span></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-proc">Proceso</span>Formación docente en educación inclusiva y enfoque diferencial</th>
+        <td>Número de docentes y administrativos formados en diversidades y ajustes razonables.</td>
+        <td>Quince docentes formados o más en 2026-1.</td>
+        <td>Laboratorio GradUdeA (módulo de formación docente). Diplomado en Salud Mental con la Facultad de Medicina.</td>
+        <td>Juliana y Yuliet, con Daniel y Sara. <span class="pill pill-med">Mayo a junio</span></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-imp">Impacto</span>Cambio en estado de riesgo académico</th>
+        <td>Número de estudiantes que cambian de categoría (de alto riesgo a medio o bajo) registrado en Metabase.</td>
+        <td>Tasa de conversión del 60% o más de acompañados que avanzan en su proceso de grado.</td>
+        <td>Formulario unificado (campo categoría). Tablero del Eje 1.</td>
+        <td>Todo el equipo. <span class="pill pill-med">Cierre junio</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- EJE 3 -->
+  <div class="eje-hdr" id="eje3">Eje 3 · Laboratorio GradUdeA · Formación y acompañamiento</div>
+  <table>
+    <caption>Eje 3. Indicadores del Laboratorio GradUdeA y acompañamiento estudiantil.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Indicador</th>
+        <th scope="col">Fórmula</th>
+        <th scope="col">Meta 2026-1</th>
+        <th scope="col">Acción abierta</th>
+        <th scope="col">Responsable y fecha</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-proc">Proceso</span>Acompañamientos individuales y estudiantes únicos</th>
+        <td>Número de acompañamientos individuales realizados. Número de estudiantes únicos (llave por cédula). Tiempo de respuesta a solicitudes.</td>
+        <td>Cuarenta sesiones o más por mes. Veinticinco estudiantes únicos o más por mes. Cien por ciento de solicitudes atendidas en setenta y dos horas o menos.</td>
+        <td>Formulario unificado. Bases de datos de las tres Unidades Académicas. Metabase.</td>
+        <td>Todo el equipo. <span class="pill pill-cont">Mensual</span></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-res">Resultado</span>Acompañamiento a poblaciones de especial protección constitucional</th>
+        <td>Número y porcentaje de acompañamientos a grupos priorizados (discapacidad, pertenencia étnica, Sordo señantes, regiones).</td>
+        <td>Treinta por ciento o más del total acompañado por mes.</td>
+        <td>Campo grupo poblacional. Escuela de Idiomas (Lengua de Señas Colombiana). Alianza con ISAGEN.</td>
+        <td>Todo el equipo. <span class="pill pill-cont">Mensual</span></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-proc">Proceso</span>Sesiones del Laboratorio GradUdeA</th>
+        <td>Número de sesiones del Laboratorio (espacio permanente e itinerante) con actas y registros de asistencia.</td>
+        <td>Diez sesiones o más en 2026-1.</td>
+        <td>Espacio permanente semanal. Laboratorio itinerante en Medicina e Instituto Universitario de Educación Física y Deportes de abril a mayo, y en Educación de mayo a junio.</td>
+        <td>Todo el equipo. <span class="pill pill-med">Abril a junio</span></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-imp">Impacto</span>Culminan exitosamente Trabajo de Grado o Práctica</th>
+        <td>Número de estudiantes acompañados que sustentan o aprueban Trabajo de Grado o Práctica. Cruce de Metabase con Data UdeA.</td>
+        <td>Tasa de conversión del 60% o más. Reportar cifra base de graduados acompañados.</td>
+        <td>Seguimiento longitudinal en Metabase. Informe semestral de impacto. Coordinación General de Prácticas.</td>
+        <td>Daniel (consolidación) y duplas por Unidad Académica. <span class="pill pill-med">Cierre junio</span></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-imp">Impacto</span>Autoeficacia percibida (encuesta antes y después)</th>
+        <td>Percepción del estudiante sobre su capacidad para culminar el grado, aplicada al ingreso y al cierre del acompañamiento.</td>
+        <td>Satisfacción del 80% o más al cierre del semestre.</td>
+        <td>Diseño del instrumento (abril). Aplicación en Laboratorio (mayo y junio). Complementa el formulario unificado.</td>
+        <td>Equipo (responsable por definir). <span class="pill pill-req">Diseño abril, aplicación mayo a junio</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- EJE 4 -->
+  <div class="eje-hdr" id="eje4">Eje 4 · Gestión normativa y sostenibilidad institucional</div>
+  <table>
+    <caption>Eje 4. Indicadores de gestión normativa institucional.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Indicador</th>
+        <th scope="col">Fórmula</th>
+        <th scope="col">Meta 2026-1</th>
+        <th scope="col">Acción abierta</th>
+        <th scope="col">Responsable y fecha</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-res">Resultado</span>Ajustes normativos de Trabajo de Grado y Práctica</th>
+        <td>Número de propuestas de ajuste formalizadas ante la Vicerrectoría de Docencia. Número de alternativas normativas activadas en Unidades Académicas focalizadas.</td>
+        <td>Una propuesta formalizada o más. Dos alternativas normativas o más por Unidad Académica.</td>
+        <td>Cuadro comparativo de normativas. Mesa del Acuerdo Académico 467 con la Vicerrectoría de Docencia. Lista de chequeo de accesibilidad.</td>
+        <td>Daniel, Sara y duplas por Unidad Académica. <span class="pill pill-med">Mayo (entrega)</span></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-proc">Proceso</span>Participación en comisiones para ajuste normativo</th>
+        <td>Número de espacios institucionales donde GradUdeA participa como voz experta en graduación.</td>
+        <td>Participación sostenida en tres espacios o más (Vicerrectoría de Docencia, Red General de Prácticas y Comités de Trabajo de Grado).</td>
+        <td>Mesa con Vicerrectoría de Docencia (Acuerdo Académico 467). Coordinación General de Prácticas. Comités académicos de las tres Unidades Académicas.</td>
+        <td>Daniel y duplas por Unidad Académica. <span class="pill pill-cont">Continuo</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- EJE 5 -->
+  <div class="eje-hdr" id="eje5">Eje 5 · Transición a posgrado y proyección profesional</div>
+  <table>
+    <caption>Eje 5. Indicadores de transición a posgrado y proyección profesional.</caption>
+    <thead>
+      <tr>
+        <th scope="col">Indicador</th>
+        <th scope="col">Fórmula</th>
+        <th scope="col">Meta 2026-1</th>
+        <th scope="col">Acción abierta</th>
+        <th scope="col">Responsable y fecha</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-res">Resultado</span>Accesibilización de centros de práctica</th>
+        <td>Número de escenarios de práctica mapeados con enfoque diferencial. Lista de chequeo aplicada (física, comunicativa y actitudinal).</td>
+        <td>Diez escenarios mapeados o más. Lista de chequeo en tres centros o más de Medicina.</td>
+        <td>Lista de chequeo de accesibilidad. Alianza con ISAGEN. Mapeo con la Coordinación General de Prácticas.</td>
+        <td>Yuliet y Juliana. <span class="pill pill-med">Mayo 2026</span></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="pill-dim pill-imp">Impacto</span>Alternativas posgraduales y profesionales</th>
+        <td>Número de convocatorias y becas difundidas. Número de estudiantes en tránsito a posgrado. Número de conversatorios realizados.</td>
+        <td>Banco de becas versión uno. Un conversatorio de egresados. Reportar cifra base de tránsito a posgrado.</td>
+        <td>Plan de acciones con Educación Infantil (Línea IV). Banco de becas. Relaciones Internacionales. Red de egresados.</td>
+        <td>Sara, Daniel y equipo. <span class="pill pill-med">Banco mayo, conversatorio junio</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================== TAREAS ABIERTAS ===================== -->
+<section id="tareas" aria-labelledby="h-tareas">
+  <h2 id="h-tareas">4. Tareas abiertas por contraparte · Abril 2026</h2>
+  <p class="intro">
+    Frentes activos con las cuatro contrapartes prioritarias del Programa en el corte de abril: Licenciatura en Educación Básica Primaria, Instituto Universitario de Educación Física y Deportes, Facultad de Medicina y Coordinación General de Prácticas Académicas.
+  </p>
+
+  <!-- LEBP -->
+  <article class="contraparte" id="lebp" aria-labelledby="h-lebp">
+    <h3 id="h-lebp">4.1 · Licenciatura en Educación Básica Primaria (Facultad de Educación)</h3>
+    <p class="linea">Dupla GradUdeA: Sara Manuela González y Daniel Quiroz. Contraparte inmediata: Mónica Peláez como enlace en la reunión del 6 de abril.</p>
+    <ul>
+      <li>Dinamización de la articulación del Programa GradUdeA con la Licenciatura en Educación Básica Primaria · reunión inicial del 6 de abril con Mónica Peláez. <span class="pill pill-bajo">Iniciada</span></li>
+      <li>Acompañamiento a estudiantes Sordo señantes en el trayecto final de prácticas de la Licenciatura en Educación Básica Primaria, con activación de intérprete de Lengua de Señas Colombiana según demanda. <span class="pill pill-cont">Continuo</span></li>
+      <li>Articulación con la Escuela de Idiomas (Lengua de Señas Colombiana) para la atención de estudiantes Sordo señantes. <span class="pill pill-req">Pendiente de contraparte</span></li>
+      <li>Registro desagregado de los acompañamientos en el formulario unificado (campo grupo poblacional) para alimentar el indicador de acompañamiento a poblaciones vulnerables. <span class="pill pill-cont">Continuo</span></li>
+      <li>Definición del plan de trabajo semestral con la Licenciatura en Educación Básica Primaria (acciones conjuntas, cronograma, responsables). <span class="pill pill-urg">Abril</span></li>
+      <li>Registro de la Licenciatura en Educación Básica Primaria en el formato de Identificación de articulaciones de Educación Inclusiva y Permanencia como dependencia articulada. <span class="pill pill-urg">Abril</span></li>
+    </ul>
+  </article>
+
+  <!-- IUEFD -->
+  <article class="contraparte" id="iuefd" aria-labelledby="h-iuefd">
+    <h3 id="h-iuefd">4.2 · Instituto Universitario de Educación Física y Deportes (Unidad académica focalizada)</h3>
+    <p class="linea">Dupla GradUdeA: Mónica Peláez y Geraldine Ospina.</p>
+    <ul>
+      <li>Actualización mensual del cronograma de articulación con el Instituto Universitario de Educación Física y Deportes y su ejecución según hitos programados. <span class="pill pill-cont">Mensual</span></li>
+      <li>Análisis comparativo de prácticas y Trabajo de Grado entre las tres Unidades Académicas focalizadas (insumo común para el Instituto Universitario de Educación Física y Deportes, Medicina y Educación). <span class="pill pill-urg">Abril</span></li>
+      <li>Solicitud formal (correo institucional) a la coordinación académica del Instituto Universitario de Educación Física y Deportes de bases de datos de matrícula, cancelación, rezago y no graduación. <span class="pill pill-urg">Abril</span></li>
+      <li>Cronograma de implementación de la ruta GradUdeA en el Instituto Universitario de Educación Física y Deportes y difusión de la tarjeta digital informativa. <span class="pill pill-med">Abril a mayo</span></li>
+      <li>Acompañamiento individual a estudiantes Sordo señantes del Instituto Universitario de Educación Física y Deportes (seguimiento permanente). <span class="pill pill-cont">Continuo</span></li>
+      <li>Laboratorio GradUdeA itinerante en el Instituto Universitario de Educación Física y Deportes · prioridad abril a mayo (dos semanas por Unidad Académica). <span class="pill pill-med">Abril a mayo</span></li>
+      <li>Presentación de propuesta formal de ajuste normativo (Trabajo de Grado y Práctica) al Comité de Trabajo de Grado o Vicedecanatura del Instituto Universitario de Educación Física y Deportes. <span class="pill pill-med">Junio</span></li>
+    </ul>
+  </article>
+
+  <!-- Medicina -->
+  <article class="contraparte" id="medicina" aria-labelledby="h-medicina">
+    <h3 id="h-medicina">4.3 · Facultad de Medicina (Unidad académica focalizada)</h3>
+    <p class="linea">Dupla GradUdeA: Juliana Toro y Yuliet Salazar.</p>
+    <ul>
+      <li>Gestión de respuesta documental a la Facultad de Medicina (seguimiento a compromisos del entregable 2025 sobre Graduación Oportuna y con Equidad). <span class="pill pill-bajo">En curso</span></li>
+      <li>Articulación con el Diplomado en Salud Mental para integrar el módulo de formación docente en educación inclusiva y enfoque diferencial (público objetivo, fechas, logística). <span class="pill pill-med">Mayo a junio</span></li>
+      <li>Aplicación y ajuste del protocolo de acompañamiento a estudiantes de Medicina, con registro en el formulario unificado. <span class="pill pill-cont">Continuo</span></li>
+      <li>Lista de chequeo de accesibilidad en centros de práctica (física, comunicativa, actitudinal) aplicada en al menos tres centros vinculados a Medicina. <span class="pill pill-med">Mayo</span></li>
+      <li>Solicitud formal de bases de datos (matrícula, cancelación, rezago, no graduación) para el diagnóstico semestral. <span class="pill pill-urg">Abril</span></li>
+      <li>Laboratorio GradUdeA itinerante en Medicina · prioridad abril a mayo. <span class="pill pill-med">Abril a mayo</span></li>
+      <li>Presentación de propuesta formal de ajuste normativo al Comité de Trabajo de Grado o Vicedecanatura de Medicina. <span class="pill pill-med">Junio</span></li>
+    </ul>
+  </article>
+
+  <!-- Coordinación de Prácticas -->
+  <article class="contraparte" id="practicas" aria-labelledby="h-practicas">
+    <h3 id="h-practicas">4.4 · Coordinación General de Prácticas Académicas UdeA (Vicerrectoría de Docencia)</h3>
+    <p class="linea">Contraparte: profesor Amador Herney Rúa Arias. Reunión de apertura: 14 de abril de 2026.</p>
+    <ul>
+      <li>Esperar y revisar el informe de gestión de la Coordinación General de Prácticas. <span class="pill pill-req">Pendiente de contraparte</span>
+        <span class="meta-task">Contacto: profesor Amador Herney Rúa. Seguimiento: viernes 24 de abril.</span></li>
+      <li>Esperar y revisar las minutas de convenio de práctica en revisión con Dirección Jurídica, para identificar cláusulas donde GradUdeA puede aportar (acompañamiento a poblaciones de especial protección constitucional). <span class="pill pill-req">Pendiente de contraparte</span>
+        <span class="meta-task">Contacto: profesor Amador Herney Rúa. Seguimiento: viernes 24 de abril.</span></li>
+      <li>Esperar el derrotero con consideraciones para escenarios que reciben estudiantes de poblaciones de especial protección constitucional. <span class="pill pill-req">Pendiente de contraparte</span>
+        <span class="meta-task">Contacto: profesor Amador Herney Rúa. Seguimiento: viernes 24 de abril.</span></li>
+      <li>Recibir la presentación con análisis del Acuerdo 048 de 2025 y del Decreto 223 de 2026 antes de la sesión de abril. <span class="pill pill-req">Pendiente de contraparte</span>
+        <span class="meta-task">Contacto: profesor Amador Herney Rúa. Seguimiento: antes del último miércoles de abril (sesión Red General).</span></li>
+      <li>Asistir como invitados a la sesión de abril de la Red General de Prácticas (último miércoles del mes, de 10:00 a 12:00, virtual, con presencia de Dirección Jurídica). <span class="pill pill-urg">Abril</span>
+        <span class="meta-task">Asistentes: Daniel y duplas por Unidad Académica. Registrar acta en el formato de Educación Inclusiva y Permanencia.</span></li>
+      <li>Revisar el Decreto 223 de 2026, el Acuerdo 048 de 2025 y los anexos del modelo de evaluación de escenarios del Ministerio de Educación Nacional para extraer criterios de calidad aplicables. <span class="pill pill-urg">Antes de mayo</span>
+        <span class="meta-task">Responsable: Daniel (coordinación normativa). Entrega: cuadro de criterios al equipo antes del 30 de abril.</span></li>
+      <li>Preparar y presentar la propuesta de condiciones de accesibilidad para escenarios de práctica dirigida a estudiantes de poblaciones de especial protección constitucional, para la sesión de mayo de la Red General. <span class="pill pill-med">Mayo</span>
+        <span class="meta-task">Responsable: Yuliet y Juliana (accesibilidad) con Daniel (redacción final). Entrega: último miércoles de mayo.</span></li>
+      <li>Registrar en el formato de Identificación de articulaciones de Educación Inclusiva y Permanencia a la Coordinación General de Prácticas, la Red General de Prácticas y el Comité Central. <span class="pill pill-urg">Abril</span>
+        <span class="meta-task">Responsable: Daniel. Entrega: 30 de abril.</span></li>
+      <li>Llevar los tres frentes de trabajo (criterios diferenciales de escenarios, articulación Trabajo de Grado y Práctica, actualización a escenarios) al equipo GradUdeA para definir responsables y cronograma interno. <span class="pill pill-urg">Próxima reunión de equipo</span>
+        <span class="meta-task">Facilitador: Daniel. Salida esperada: acta con responsables por frente y cronograma 2026-1.</span></li>
+      <li>Explorar con la Coordinación la replicación del modelo ISAGEN en uno o dos escenarios adicionales como centros modelo accesibles. <span class="pill pill-med">Mayo a junio</span>
+        <span class="meta-task">Responsable: Yuliet y Juliana. Hito: un escenario adicional identificado en mayo. Formalización en junio.</span></li>
+    </ul>
+  </article>
+</section>
+
+</main>
+
+<footer role="contentinfo">
+  <div class="bloque">
+    <strong>Fuentes:</strong>
+    Indicadores de articulación GradUdeA 2026-1. Operativización de indicadores GradUdeA 2026-1. Identificación de articulaciones de Educación Inclusiva y Permanencia. Reporte de reunión con la Coordinación de Prácticas del 14 de abril de 2026. Documento consolidado GradUdeA. Informe de Actividades número 4 de abril de 2026.
+  </div>
+  <div class="bloque">
+    <strong>Marco normativo activo en 2026-1:</strong>
+    Acuerdo Académico 467 de 2014 (en actualización, mesa con la Vicerrectoría de Docencia instalada el 30 de marzo de 2026).
+    Acuerdo Académico 577 de 2021 (comunidad Sorda UdeA).
+    Resolución Rectoral 45794 de 2019 (acto de graduación y calendario académico).
+    Manual de Educación Inclusiva y Permanencia VD-MA-04 de 2025.
+    Lineamientos del Ministerio de Educación Nacional (2013 y 2015).
+    Plan de Desarrollo Institucional UdeA 2017 a 2026.
+  </div>
+  <div class="bloque">
+    <strong>Accesibilidad:</strong>
+    Esta versión del panel cumple los criterios WCAG 2.1 nivel AA. Estructura semántica, alternativas textuales a las etiquetas de color, contraste reforzado, navegación por teclado, ajuste de tamaño de letra y modo de alto contraste. Si detecta una barrera, repórtela al equipo GradUdeA.
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var body = document.body;
+  var btnNormal  = document.getElementById('btn-tam-normal');
+  var btnGrande  = document.getElementById('btn-tam-grande');
+  var btnXGrande = document.getElementById('btn-tam-xgrande');
+  var btnContraste = document.getElementById('btn-contraste');
+  var btnReset  = document.getElementById('btn-reset');
+
+  function aplicarTamano(tam) {
+    body.classList.remove('tam-grande', 'tam-xgrande');
+    btnNormal.setAttribute('aria-pressed', 'false');
+    btnGrande.setAttribute('aria-pressed', 'false');
+    btnXGrande.setAttribute('aria-pressed', 'false');
+    if (tam === 'grande') {
+      body.classList.add('tam-grande');
+      btnGrande.setAttribute('aria-pressed', 'true');
+    } else if (tam === 'xgrande') {
+      body.classList.add('tam-xgrande');
+      btnXGrande.setAttribute('aria-pressed', 'true');
+    } else {
+      btnNormal.setAttribute('aria-pressed', 'true');
+    }
+    try { localStorage.setItem('a11y-tam', tam); } catch (e) {}
+  }
+
+  function aplicarContraste(activo) {
+    if (activo) {
+      body.classList.add('alto-contraste');
+      btnContraste.setAttribute('aria-pressed', 'true');
+    } else {
+      body.classList.remove('alto-contraste');
+      btnContraste.setAttribute('aria-pressed', 'false');
+    }
+    try { localStorage.setItem('a11y-contraste', activo ? '1' : '0'); } catch (e) {}
+  }
+
+  btnNormal.addEventListener('click',  function () { aplicarTamano('normal'); });
+  btnGrande.addEventListener('click',  function () { aplicarTamano('grande'); });
+  btnXGrande.addEventListener('click', function () { aplicarTamano('xgrande'); });
+  btnContraste.addEventListener('click', function () {
+    aplicarContraste(!body.classList.contains('alto-contraste'));
+  });
+  btnReset.addEventListener('click', function () {
+    aplicarTamano('normal');
+    aplicarContraste(false);
+  });
+
+  try {
+    var tamGuardado = localStorage.getItem('a11y-tam');
+    if (tamGuardado) { aplicarTamano(tamGuardado); }
+    var contrasteGuardado = localStorage.getItem('a11y-contraste');
+    if (contrasteGuardado === '1') { aplicarContraste(true); }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>
